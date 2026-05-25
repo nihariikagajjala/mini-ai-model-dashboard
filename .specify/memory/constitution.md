@@ -1,50 +1,70 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Mini AI Model Dashboard Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Modular Architecture (NON-NEGOTIABLE)
+Each dashboard section MUST live in its own Python module under `src/`:
+- `dataset.py` — dataset upload and summary logic
+- `training.py` — model training and metrics
+- `prediction.py` — prediction interface
+- `results.py` — model evaluation results
+- `charts.py` — all Plotly chart factory functions
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+No cross-module imports except through `app.py`. Each module must be independently testable.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Session State Discipline
+The only shared mutable state allowed is `st.session_state`. Permitted keys:
+- `st.session_state.df` — the uploaded DataFrame
+- `st.session_state.model` — the trained Scikit-learn model
+- `st.session_state.metrics` — dict of accuracy/precision/recall/F1
+- `st.session_state.history` — list of dicts with epoch, accuracy, loss (simulated)
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Global variables and module-level mutation are FORBIDDEN.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Scikit-learn Only (NON-NEGOTIABLE)
+ML backend MUST use Scikit-learn exclusively. PyTorch and TensorFlow are out of scope.
+- Default model: Random Forest Classifier
+- Training MUST complete in under 5 seconds on any standard CSV dataset
+- Use `train_test_split` with `test_size=0.2, random_state=42` consistently
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### IV. Plotly for All Visualizations
+Every chart MUST use `plotly.express` or `plotly.graph_objects`. Matplotlib and Seaborn are forbidden.
+Charts required:
+- Accuracy vs Epoch (line chart, simulated training curve)
+- Loss vs Epoch (line chart, simulated training curve)
+- Confusion Matrix (heatmap)
+- Class distribution (bar chart)
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### V. Input Validation at Every Boundary
+All user-uploaded files MUST be validated before processing:
+- File type: only `.csv` accepted for datasets
+- Minimum rows: 10
+- Target column must be selectable by user, not hardcoded
+- Missing value count displayed; rows with NaN dropped automatically with a warning shown
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Technology Stack
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- **Language**: Python 3.11+
+- **UI Framework**: Streamlit (latest stable)
+- **ML Library**: Scikit-learn
+- **Visualization**: Plotly Express + Plotly Graph Objects
+- **Data**: Pandas + NumPy
+- **No external API calls** — fully offline capable
+
+## Development Workflow
+
+- Entry point is `app.py` at project root
+- All source modules in `src/` directory
+- `requirements.txt` MUST be kept up to date
+- Run with: `streamlit run app.py`
+- No unit test framework required for this scope — manual verification via Streamlit UI
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all ad-hoc decisions. Any change to the tech stack or module structure requires updating this document first.
+Amendments must increment the version number:
+- MAJOR: stack replacement or architectural overhaul
+- MINOR: new module or section added
+- PATCH: wording, clarification, constraint refinement
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-05-25 | **Last Amended**: 2026-05-25
